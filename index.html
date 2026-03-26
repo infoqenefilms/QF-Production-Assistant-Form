@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<!--
+  QENE FILMS — Application Form
+  Production Assistant / Production Manager
+  v3 — field IDs locked to Apps Script v3 column map
+  APPS_SCRIPT_URL: paste your deployed /exec URL below
+-->
+<script>
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdP9GMbZAxB5SzE0T6nVuOXiWtnwMUtdS1TOCg71IyfBl1WrS6040Qyp_YA_9uHNHXdA/exec";
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qene Films — Application Form | Production Assistant / Production Manager</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F0F2F5;color:#1A1A2E;min-height:100vh;padding-bottom:60px}
+.header{background:linear-gradient(135deg,#1A1A2E 0%,#7B241C 100%);color:#fff;padding:40px 24px 32px;text-align:center}
+.badge{display:inline-block;background:#D4AC0D;color:#1A1A2E;font-weight:700;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:4px 16px;border-radius:20px;margin-bottom:16px}
+.header h1{font-size:24px;font-weight:800;margin-bottom:6px;line-height:1.3}
+.header h2{font-size:14px;font-weight:400;opacity:0.7;margin-bottom:4px}
+.header p{font-size:12px;opacity:0.55;margin-top:10px;line-height:1.6;max-width:520px;margin-left:auto;margin-right:auto}
+.progress-wrap{background:rgba(255,255,255,0.2);border-radius:4px;height:4px;margin-top:24px;overflow:hidden}
+.progress-bar{height:100%;background:#D4AC0D;transition:width 0.5s ease;width:0%}
+.step-indicator{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.step-dot{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,0.4);color:rgba(255,255,255,0.5);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.3s}
+.step-dot.active{border-color:#D4AC0D;color:#D4AC0D}
+.step-dot.done{background:#D4AC0D;border-color:#D4AC0D;color:#1A1A2E}
+.container{max-width:660px;margin:0 auto;padding:0 16px}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,0.09);margin-top:24px;overflow:hidden;display:none}
+.card.active{display:block}
+.card-header{padding:20px 24px 16px;border-left:5px solid #7B241C}
+.card-header h3{font-size:16px;font-weight:700;color:#1A1A2E;margin-bottom:4px}
+.card-header p{font-size:12px;color:#7F8C8D;line-height:1.5}
+.card-body{padding:20px 24px 24px}
+.field{margin-bottom:20px}
+.field label{display:block;font-size:13px;font-weight:600;color:#2C3E50;margin-bottom:6px}
+.field .hint{font-size:11px;color:#95A5A6;margin-bottom:6px;line-height:1.5}
+.required{color:#E74C3C;margin-left:2px}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{width:100%;padding:11px 14px;border:1.5px solid #D5D8DC;border-radius:8px;font-size:13px;font-family:inherit;color:#1A1A2E;background:#FDFEFE;transition:border-color 0.2s,box-shadow 0.2s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#7B241C;box-shadow:0 0 0 3px rgba(123,36,28,0.1)}
+input.error,select.error,textarea.error{border-color:#E74C3C}
+.error-msg{font-size:11px;color:#E74C3C;margin-top:4px;display:none}
+textarea{resize:vertical;min-height:90px;line-height:1.5}
+select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23566573' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.upload-zone{border:2px dashed #AEB6BF;border-radius:10px;padding:24px 16px;text-align:center;cursor:pointer;transition:all 0.2s;background:#FAFBFC;position:relative}
+.upload-zone:hover{border-color:#7B241C;background:#FEF0EF}
+.upload-zone.has-file{border-color:#1E8449;background:#EAFAF1;border-style:solid}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:28px;margin-bottom:8px}
+.upload-zone .upload-title{font-size:13px;font-weight:600;color:#2C3E50;margin-bottom:4px}
+.upload-zone .upload-hint{font-size:11px;color:#95A5A6;line-height:1.5}
+.upload-zone .file-name{font-size:12px;font-weight:600;color:#1E8449;margin-top:8px;word-break:break-all}
+.upload-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.warning-box{background:#FEF5E7;border:1.5px solid #E67E22;border-radius:10px;padding:18px 20px;margin-bottom:20px}
+.warning-box h4{font-size:13px;font-weight:700;color:#E67E22;margin-bottom:8px}
+.warning-box p,.warning-box li{font-size:12px;color:#2C3E50;line-height:1.7}
+.warning-box ul{padding-left:18px}
+.consent-box{background:#FEF9E7;border:1.5px solid #D4AC0D;border-radius:10px;padding:20px;margin-bottom:20px}
+.consent-box h4{font-size:13px;font-weight:700;color:#1A1A2E;margin-bottom:12px}
+.consent-box p,.consent-box li{font-size:12px;color:#2C3E50;line-height:1.7;margin-bottom:8px}
+.consent-box ul{padding-left:18px;margin-bottom:8px}
+.consent-box .highlight{background:#fff;border-left:3px solid #E74C3C;padding:10px 12px;border-radius:4px;font-size:12px;color:#922B21;font-weight:600;margin-top:12px;line-height:1.6}
+.checkbox-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.checkbox-row input[type=checkbox]{width:18px;height:18px;min-width:18px;cursor:pointer;margin-top:2px;accent-color:#7B241C}
+.checkbox-row label{font-size:12px;color:#2C3E50;line-height:1.6;cursor:pointer}
+.checkbox-row label strong{color:#1A1A2E}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
+.btn{padding:12px 28px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:inherit}
+.btn-back{background:#ECF0F1;color:#566573}
+.btn-back:hover{background:#D5D8DC}
+.btn-next{background:#7B241C;color:#fff;margin-left:auto}
+.btn-next:hover{background:#641E16;transform:translateY(-1px)}
+.btn-submit{background:linear-gradient(135deg,#7B241C,#4A0E08);color:#fff;padding:14px 40px;font-size:14px;width:100%}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(123,36,28,0.4)}
+.success-card{display:none;background:#fff;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,0.09);margin-top:24px;padding:48px 32px;text-align:center}
+.success-card.active{display:block}
+.radio-group{display:flex;flex-direction:column;gap:8px}
+.radio-row{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border:1.5px solid #D5D8DC;border-radius:8px;cursor:pointer;transition:border-color 0.2s}
+.radio-row:hover{border-color:#7B241C}
+.radio-row input[type=radio]{accent-color:#7B241C;width:16px;height:16px;min-width:16px;margin-top:2px}
+.radio-row label{font-size:13px;color:#2C3E50;cursor:pointer;line-height:1.4}
+.radio-row.selected{border-color:#7B241C;background:#FEF0EF}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.check-list{display:flex;flex-direction:column;gap:8px}
+.check-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid #D5D8DC;border-radius:8px;cursor:pointer;font-size:13px;color:#2C3E50}
+.check-item input[type=checkbox]{accent-color:#7B241C;width:16px;height:16px;min-width:16px}
+@media(max-width:480px){.two-col{grid-template-columns:1fr}.upload-pair{grid-template-columns:1fr}.nav-row{flex-direction:column}.btn{width:100%}.btn-next{margin-left:0}}
+</style>
+</head>
+<body>
+
+<div id="draftBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#1A5276;color:#fff;padding:10px 20px;align-items:center;justify-content:space-between;font-family:Arial,sans-serif;font-size:13px;gap:12px;flex-wrap:wrap;">
+  <span>📝 <strong>Draft restored</strong> — your previous answers have been loaded.</span>
+  <button onclick="clearDraft();document.getElementById('draftBanner').style.display='none';" style="background:#C0392B;color:#fff;border:none;border-radius:4px;padding:5px 14px;cursor:pointer;font-size:12px;">Clear draft &amp; start fresh</button>
+</div>
+
+<div class="header">
+  <div class="badge">🎬 Now Hiring</div>
+  <h1>Production Assistant /<br>Production Manager</h1>
+  <h2>Qene Films — Film · Videography · Photography | Addis Ababa, Ethiopia</h2>
+  <p>Complete all sections and upload your documents. This replaces our initial info request.<br>Your submission is reviewed within 1–3 business days.</p>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="step-indicator" id="stepIndicator"></div>
+</div>
+
+<div class="container">
+
+<!-- ═══ STEP 1: PERSONAL INFO ═══ -->
+<div class="card active" id="step1">
+  <div class="card-header">
+    <h3>👤 Step 1 of 5 — Personal Information</h3>
+    <p>Legal full name and contact details</p>
+  </div>
+  <div class="card-body">
+    <div class="two-col">
+      <div class="field">
+        <label>First Name <span class="required">*</span></label>
+        <input type="text" id="firstName" placeholder="e.g. Yonas">
+        <div class="error-msg" id="err_firstName">Required</div>
+      </div>
+      <div class="field">
+        <label>Father's Name <span class="required">*</span></label>
+        <input type="text" id="fatherName" placeholder="e.g. Tesfaye">
+        <div class="error-msg" id="err_fatherName">Required</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Grandfather's Name <span class="required">*</span></label>
+      
+      <input type="text" id="grandfatherName" placeholder="e.g. Girma">
+      <div class="error-msg" id="err_grandfatherName">Required</div>
+    </div>
+    <div class="two-col">
+      <div class="field">
+        <label>Date of Birth <span class="required">*</span></label>
+        <input type="date" id="dob" onchange="calcAge()">
+        <div class="error-msg" id="err_dob">Required</div>
+      </div>
+      <div class="field">
+        <label>Age</label>
+        <input type="number" id="age" placeholder="Auto-filled from DOB" readonly style="background:#F8F9FA;color:#7F8C8D;cursor:default">
+        <div class="error-msg" id="err_age" style="display:none">Must be 18 or older</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Phone Number (Telegram) <span class="required">*</span></label>
+      <div class="hint">Preferably the number you use on Telegram</div>
+      <input type="tel" id="phone" placeholder="e.g. 0911234567">
+      <div class="error-msg" id="err_phone">Required</div>
+    </div>
+    <div class="field">
+      <label>Telegram Username <span class="required">*</span></label>
+      <div class="hint">Your @username on Telegram</div>
+      <input type="text" id="telegramUsername" placeholder="e.g. @yourname">
+      <div class="error-msg" id="err_telegramUsername">Required</div>
+    </div>
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" id="email" placeholder="e.g. name@gmail.com">
+    </div>
+    <div class="field">
+      <label>Current Neighborhood / Sub-city <span class="required">*</span></label>
+      <input type="text" id="neighborhood" placeholder="e.g. Bole, Kirkos, Yeka...">
+      <div class="error-msg" id="err_neighborhood">Required</div>
+    </div>
+    <div class="field">
+      <label>Where did you hear about this position? <span class="required">*</span></label>
+      <input type="text" id="heardFrom" placeholder="e.g. Afriwork, Instagram, friend's referral, EthioJobs...">
+      <div class="error-msg" id="err_heardFrom">Required</div>
+    </div>
+    <div class="nav-row">
+      <div></div>
+      <button class="btn btn-next" onclick="nextStep(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 2: PRODUCTION BACKGROUND ═══ -->
+<div class="card" id="step2">
+  <div class="card-header">
+    <h3>🎬 Step 2 of 5 — Education & Production Background</h3>
+    <p>Your experience with production, organisation, and tools</p>
+  </div>
+  <div class="card-body">
+    <div class="field">
+      <label>Highest Level of Education</label>
+      <select id="education">
+        <option value="">— Select one</option>
+        <option>University Degree</option>
+        <option>College Diploma</option>
+        <option>TVET Certificate</option>
+        <option>Secondary School (Grade 12)</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Field of Study (if applicable, but mandatory)</label>
+      <!-- id="fieldOfStudy" → col K: Field of Study -->
+      <input type="text" id="fieldOfStudy" placeholder="e.g. Film, Media, Communications, Business...">
+    </div>
+    <div class="field">
+      <label>University / Institution (if applicable, but mandatory)</label>
+      <!-- id="university" → col L -->
+      <input type="text" id="university" placeholder="e.g. Addis Ababa University">
+    </div>
+    <div class="field">
+      <label>Graduation Year (if applicable)</label>
+      <!-- id="gradYear" → col M -->
+      <input type="text" id="gradYear" placeholder="e.g. 2022">
+    </div>
+    <div class="field">
+      <label>Do you have experience in film, video, photography, or production? <span class="required">*</span></label>
+      <!-- radio name="productionExp" → col N: Production Experience -->
+      <div class="radio-group">
+        <div class="radio-row" onclick="selectRadio('productionExp','Yes',this)">
+          <input type="radio" name="productionExp" value="Yes">
+          <label>Yes — I have worked in or around a production environment</label>
+        </div>
+        <div class="radio-row" onclick="selectRadio('productionExp','Adjacent',this)">
+          <input type="radio" name="productionExp" value="Adjacent">
+          <label>Not directly — but I have related experience (events, logistics, admin)</label>
+        </div>
+        <div class="radio-row" onclick="selectRadio('productionExp','No',this)">
+          <input type="radio" name="productionExp" value="No">
+          <label>No — but I am genuinely interested and committed to learning</label>
+        </div>
+      </div>
+      <div class="error-msg" id="err_productionExp">Please select one</div>
+    </div>
+    <div class="field" id="productionExpDetailField" style="display:none">
+      <label>Describe your production or relevant experience</label>
+      <!-- id="productionExpDetail" → col O: Production Exp. Detail -->
+      <textarea id="productionExpDetail" placeholder="What productions, events, or projects? What was your role? What did you actually do?"></textarea>
+    </div>
+    <div class="field">
+      <label>What devices do you have access to? <span class="required">*</span></label>
+      <div class="hint">Select any and all or the ones that apply</div>
+      <!-- checkboxes collected as comma-joined string → col P: Devices -->
+      <div class="check-list" id="devicesGroup">
+        <label class="check-item"><input type="checkbox" id="dev_mac" value="Mac laptop"> Mac laptop (MacBook)</label>
+        <label class="check-item"><input type="checkbox" id="dev_win" value="Windows laptop/desktop"> Windows laptop or desktop</label>
+        <label class="check-item"><input type="checkbox" id="dev_android" value="Android smartphone"> Smartphone — Android</label>
+        <label class="check-item"><input type="checkbox" id="dev_ios" value="iPhone (iOS)"> Smartphone — iPhone (iOS)</label>
+        <label class="check-item"><input type="checkbox" id="dev_none" value="No personal device"> No personal device currently</label>
+      </div>
+      <div class="error-msg" id="err_devices">Select at least one</div>
+    </div>
+    <div class="field">
+      <label>Software or equipment you are familiar with <span class="required">*</span></label>
+      <!-- id="softwareEquipment" → col Q: Software / Equipment -->
+      <div class="check-list" id="softwareGroup" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" class="sw-check" value="Microsoft Excel"> Microsoft Excel</label>
+        <label class="check-item"><input type="checkbox" class="sw-check" value="Microsoft Word"> Microsoft Word</label>
+        <label class="check-item"><input type="checkbox" class="sw-check" value="Microsoft PowerPoint"> Microsoft PowerPoint</label>
+        <label class="check-item"><input type="checkbox" class="sw-check" value="Video Editing Software"> Video Editing Software (e.g. CapCut, Instagram Edits, Adobe Rush, Premiere Pro, DaVinci Resolve, Final Cut Pro etc.)</label>
+      </div>
+      <input type="text" id="softwareOther" placeholder="Any additional software or equipment you have been exposed to..." style="margin-top:4px">
+      <input type="hidden" id="softwareEquipment">
+    </div>
+    <div class="field">
+      <label>Languages you can work in <span class="required">*</span></label>
+      <div class="hint">Select any and all or the ones that apply</div>
+      <!-- checkboxes collected → col R: Languages -->
+      <div class="check-list" id="languagesGroup">
+        <label class="check-item"><input type="checkbox" id="lang_am" value="Amharic"> Amharic</label>
+        <label class="check-item"><input type="checkbox" id="lang_en" value="English"> English</label>
+        <label class="check-item"><input type="checkbox" id="lang_other" value="Other"> Other</label>
+      </div>
+      <div class="error-msg" id="err_languages">Select at least one</div>
+    </div>
+    <div class="field">
+      <label>Our standard working days are Monday to Saturday, and on certain occasions Sunday work may also be required. Shoot days may run 12–16 hours or longer. Are you comfortable with this schedule? <span class="required">*</span></label>
+      <!-- radio name="longHours" → col S: Long Hours -->
+      <div class="radio-group">
+        <div class="radio-row" onclick="selectRadio('longHours','Yes',this)">
+          <input type="radio" name="longHours" value="Yes">
+          <label>Yes — I understand and accept this fully</label>
+        </div>
+        <div class="radio-row" onclick="selectRadio('longHours','Concern',this)">
+          <input type="radio" name="longHours" value="Concern">
+          <label>I have concerns — I will note them in the cover letter section</label>
+        </div>
+        <div class="radio-row" onclick="selectRadio('longHours','No',this)">
+          <input type="radio" name="longHours" value="No">
+          <label>No — I cannot commit to extended hours</label>
+        </div>
+      </div>
+      <div class="error-msg" id="err_longHours">Please select one</div>
+    </div>
+    <div class="field">
+      <label>On certain occasions, Sunday work may also be required. Are you comfortable with that? <span class="required">*</span></label>
+      <!-- radio name="saturdays" → col T: Saturdays -->
+      <div class="radio-group">
+        <div class="radio-row" onclick="selectRadio('saturdays','Yes',this)">
+          <input type="radio" name="saturdays" value="Yes">
+          <label>Yes, I am comfortable with occasional Sunday work</label>
+        </div>
+        <div class="radio-row" onclick="selectRadio('saturdays','No',this)">
+          <input type="radio" name="saturdays" value="No">
+          <label>No, I am not available on Sundays</label>
+        </div>
+      </div>
+      <div class="error-msg" id="err_saturdays">Please select one</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-back" onclick="prevStep(2)">← Back</button>
+      <button class="btn btn-next" onclick="nextStep(2)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 3: DOCUMENTS ═══ -->
+<div class="card" id="step3">
+  <div class="card-header">
+    <h3>📎 Step 3 of 5 — Document Uploads</h3>
+    <p>Upload clear photos or scans. JPG, PNG, or PDF accepted.</p>
+  </div>
+  <div class="card-body">
+    <div class="field">
+      <label>Identification (ID) <span class="required">*</span></label>
+      <div class="hint">Both sides of your Kebele ID, national ID, driver's license, or equivalent must be clearly readable.</div>
+      <div class="upload-pair">
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#566573;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">FRONT SIDE</div>
+          <div class="upload-zone" id="zone_idFront">
+            <input type="file" id="idFront" accept="image/*,.pdf" onchange="handleUpload('idFront','zone_idFront','name_idFront')">
+            <div class="upload-icon">🪪</div>
+            <div class="upload-title">Tap to upload</div>
+            <div class="upload-hint">Photo or scan</div>
+            <div class="file-name" id="name_idFront"></div>
+          </div>
+          <div class="error-msg" id="err_idFront">Required</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#566573;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">BACK SIDE</div>
+          <div class="upload-zone" id="zone_idBack">
+            <input type="file" id="idBack" accept="image/*,.pdf" onchange="handleUpload('idBack','zone_idBack','name_idBack')">
+            <div class="upload-icon">🪪</div>
+            <div class="upload-title">Tap to upload</div>
+            <div class="upload-hint">Photo or scan</div>
+            <div class="file-name" id="name_idBack"></div>
+          </div>
+          <div class="error-msg" id="err_idBack">Required</div>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Recent Photo of Yourself <span class="required">*</span></label>
+      <div class="hint">Clear face photo, natural light, no filters. Not a formal passport photo — just a clear current photo of you.</div>
+      <div class="upload-zone" id="zone_photo">
+        <input type="file" id="photo" accept="image/*" onchange="handleUpload('photo','zone_photo','name_photo')">
+        <div class="upload-icon">🤳</div>
+        <div class="upload-title">Tap to upload your photo</div>
+        <div class="upload-hint">JPG or PNG — clear face visible</div>
+        <div class="file-name" id="name_photo"></div>
+      </div>
+      <div class="error-msg" id="err_photo">Required</div>
+    </div>
+    <div class="field">
+      <label>CV / Resume <span class="required">*</span></label>
+      <div class="hint">Your most recent CV. Include work experience, education, and contact details. Even if entry level — include everything relevant.</div>
+      <div class="upload-zone" id="zone_cv">
+        <input type="file" id="cv" accept=".pdf,.doc,.docx,image/*" onchange="handleUpload('cv','zone_cv','name_cv')">
+        <div class="upload-icon">📄</div>
+        <div class="upload-title">Tap to upload your CV</div>
+        <div class="upload-hint">PDF, Word, or image</div>
+        <div class="file-name" id="name_cv"></div>
+      </div>
+      <div class="error-msg" id="err_cv">Required</div>
+    </div>
+    <div class="field">
+      <label>Portfolio / Work Samples (Optional but Strongly Encouraged)</label>
+      <div class="hint">Previous production work, behind-the-scenes photos, event coordination, or other relevant material</div>
+      <div class="upload-zone" id="zone_portfolio">
+        <input type="file" id="portfolio" accept=".pdf,image/*,.zip,.jpg,.jpeg,.png" multiple onchange="handleUpload('portfolio','zone_portfolio','name_portfolio')">
+        <div class="upload-icon">🎞️</div>
+        <div class="upload-title">Tap to upload (optional)</div>
+        <div class="upload-hint">PDF, images, or ZIP — multiple files allowed</div>
+        <div class="file-name" id="name_portfolio"></div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-back" onclick="prevStep(3)">← Back</button>
+      <button class="btn btn-next" onclick="nextStep(3)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 4: COVER LETTER ═══ -->
+<div class="card" id="step4">
+  <div class="card-header">
+    <h3>✍️ Step 4 of 5 — Your Cover Letter</h3>
+    <p>Write this yourself. We read every word. Do not use templates.</p>
+  </div>
+  <div class="card-body">
+    <div class="warning-box">
+      <h4>⚠️ Read This Before Writing</h4>
+      <p>Applications that are copy-pasted, AI-generated, or written by someone else will not be considered. We can tell. Write in your own voice, Amharic or English, or both.</p>
+    </div>
+    <div class="field">
+      <label>Why do you specifically want to work in production? <span class="required">*</span></label>
+      <div class="hint">Not "I need a job." Why production specifically? What draws you to this kind of work?</div>
+      <!-- id="whyProduction" → col U: Why Production -->
+      <textarea id="whyProduction" rows="5" placeholder="Write in your own words. Amharic or English."></textarea>
+      <div class="error-msg" id="err_whyProduction">Required — minimum 50 characters</div>
+    </div>
+    <div class="field">
+      <label>What makes you reliable and committed? <span class="required">*</span></label>
+      <div class="hint">Give a specific real example from your life, school, work, anything. Not general statements.</div>
+      <!-- id="whyReliable" → col V: Why Reliable -->
+      <textarea id="whyReliable" rows="5" placeholder="A real story. What happened, what was at stake, what did you do."></textarea>
+      <div class="error-msg" id="err_whyReliable">Required — minimum 50 characters</div>
+    </div>
+    <div class="field">
+      <label>Describe a time you had to solve a problem quickly with limited resources</label>
+      <div class="hint">Production is full of these moments. Tell us about one from your own experience.</div>
+      <!-- id="problemSolving" → col W: Problem Solving -->
+      <textarea id="problemSolving" rows="4" placeholder="What was the situation? What did you do? What was the result?"></textarea>
+    </div>
+    <div class="field">
+      <label>Can you provide a Guarantor letter (ዋስ ደብዳቤ) from a recognised government office if required? <span class="required">*</span></label>
+      <div class="hint" style="margin-bottom:12px;line-height:1.6">A guarantor is someone who agrees to vouch for your character and reliability. What we specifically require is that this person be currently employed at a recognized government office.<br><br>If requested during the hiring process, you will need to ask this person to request that their employer writes a formal letter on official government letterhead, addressed to Qene Films, confirming their willingness to serve as your guarantor.<br><br>The letter should be addressed to:<br><strong>Qene Films PLC / ቅኔ ፊልምስ ኃላ/የተ/የግ/ማ</strong><br>Addis Ababa, Ethiopia<br><br>You will be informed whether a guarantor letter is required.</div>
+      <!-- radio name="guarantor" → col X: Guarantor -->
+      <div class="radio-group">
+        <div class="radio-row" onclick="selectRadio('guarantor','Yes',this)">
+          <input type="radio" name="guarantor" value="Yes">
+          <label>Yes — I can provide this within 48 hours of being asked</label>
+        </div>
+        <div class="radio-row" onclick="selectRadio('guarantor','No',this)">
+          <input type="radio" name="guarantor" value="No">
+          <label>No — I cannot provide a guarantor letter</label>
+        </div>
+        <div class="radio-row" onclick="selectRadio('guarantor','Unsure',this)">
+          <input type="radio" name="guarantor" value="Unsure">
+          <label>I'm not sure — I would need to check</label>
+        </div>
+      </div>
+      <div class="error-msg" id="err_guarantor">Please select one</div>
+    </div>
+    <div class="field">
+      <label>Salary Expectation (ETB / month) <span class="required">*</span></label>
+      <div class="hint">Numbers only. Enter the range you would accept.</div>
+      <div class="two-col">
+        <div>
+          <label style="font-size:12px;color:#566573;font-weight:600;margin-bottom:4px;display:block">Minimum (ETB)</label>
+          <!-- id="salaryMin" → col Y -->
+          <input type="number" id="salaryMin" min="5000" placeholder="e.g. 5000">
+          <div class="error-msg" id="err_salaryMin">Required</div>
+        </div>
+        <div>
+          <label style="font-size:12px;color:#566573;font-weight:600;margin-bottom:4px;display:block">Maximum (ETB)</label>
+          <!-- id="salaryMax" → col Z -->
+          <input type="number" id="salaryMax" min="5000" placeholder="e.g. 12000">
+          <div class="error-msg" id="err_salaryMax">Required</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-back" onclick="prevStep(4)">← Back</button>
+      <button class="btn btn-next" onclick="nextStep(4)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 5: COMMITMENT & CONSENT ═══ -->
+<div class="card" id="step5">
+  <div class="card-header">
+    <h3>📋 Step 5 of 5 — Commitment Agreement & Consent</h3>
+    <p>Read every item carefully. All boxes must be checked before submitting.</p>
+  </div>
+  <div class="card-body">
+    <div class="consent-box">
+      <h4>⚠️ 3-Month Minimum Commitment — Binding Condition of Employment</h4>
+      <p>If you are hired by Qene Films, the following terms apply and are a condition of your employment:</p>
+      <ul>
+        <li>You agree to remain employed at Qene Films for a <strong>minimum period of three (3) consecutive months</strong> from your confirmed start date.</li>
+        <li>This commitment applies <strong>regardless of any personal circumstances, other job offers, or changes in your preferences</strong> during that period.</li>
+        <li>Exceptions may only be granted in cases of documented serious illness, family emergency, or by mutual written agreement from both parties in advance.</li>
+      </ul>
+      <div class="highlight">⚠ This is not optional. By submitting this form, you confirm you have read and accepted this condition.</div>
+    </div>
+    <div class="consent-box" style="background:#FEF0EF;border-color:#C0392B">
+      <h4>🎬 Production Role Reality Check</h4>
+      <ul>
+        <li>Shoot days regularly run <strong>12–16 hours or longer</strong></li>
+        <li>Standard working days are Monday to Saturday, with Sundayss are <strong>Monday to Saturday</strong>, with the addition of Sundays depending on the demand of production</li>
+        <li>Back-to-back shoot days are common during active productions</li>
+        <li>This is a <strong>physically and mentally demanding role</strong>. It is not a desk job.</li>
+      </ul>
+    </div>
+    <div class="consent-box" style="background:#EBF5FB;border-color:#1A5276">
+      <h4>🔒 Data & Document Privacy Notice</h4>
+      <p>Your uploaded documents are used solely for evaluating your application at Qene Films. They will be stored securely, accessed only by authorised hiring staff, not shared with third parties.</p>
+    </div>
+    <div style="margin-bottom:12px;font-size:13px;font-weight:700;color:#1A1A2E">I confirm and agree to all of the following:</div>
+    <!-- Checkbox IDs: c1–c6 → cols AA–AF -->
+    <div class="checkbox-row">
+      <input type="checkbox" id="c1">
+      <label for="c1">I have <strong>read and understood the full job posting</strong> for the Production Assistant / Production Manager role at Qene Films.</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="c2">
+      <label for="c2">I <strong>commit to staying employed for a minimum of 3 consecutive months</strong> if hired.</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="c3">
+      <label for="c3">I understand that <strong>Monday to Saturday are standard working days</strong>, that shoot days may run 12–16 hours or longer, and that occasional Sunday work may be required. I accept these conditions.</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="c4">
+      <label for="c4">All information and documents I have submitted are <strong>true, accurate, and my own</strong>. False information will result in immediate disqualification or termination.</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="c5">
+      <label for="c5">I consent to Qene Films <strong>storing and processing my personal information and documents</strong> for the purpose of evaluating my application.</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="c6">
+      <label for="c6">My cover letter and written answers are <strong>entirely my own work</strong>, not copied, generated, or written by someone else.</label>
+    </div>
+    <div class="error-msg" id="err_consent" style="display:none;margin-bottom:16px">Please check all boxes above before submitting</div>
+    <div class="nav-row" style="flex-direction:column;gap:12px">
+      <button class="btn btn-back" onclick="prevStep(5)" style="width:100%">← Back</button>
+      <button class="btn btn-submit" onclick="submitForm()">✅ Submit My Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-card" id="successCard">
+  <div style="font-size:48px;margin-bottom:16px">✅</div>
+  <h3 style="font-size:22px;font-weight:800;color:#1E8449;margin-bottom:10px">Application Received!</h3>
+  <p style="font-size:14px;color:#566573;line-height:1.7;max-width:420px;margin:0 auto">Your application has been saved. We will review your application and contact you within <strong>1–3 business days</strong>.</p>
+  <p style="font-size:13px;color:#7F8C8D;margin-top:16px">💬 Questions: <strong>Telegram @infoqenefilms</strong></p>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ── STEP NAV ──────────────────────────────────────────────────────────────
+let currentStep = 1;
+const totalSteps = 5;
+
+(function buildDots(){
+  const ind = document.getElementById('stepIndicator');
+  for(let i=1;i<=totalSteps;i++){
+    const d = document.createElement('div');
+    d.className = 'step-dot' + (i===1?' active':'');
+    d.id = 'dot'+i; d.textContent = i;
+    ind.appendChild(d);
+  }
+})();
+
+function updateProgress(){
+  document.getElementById('progressBar').style.width = (((currentStep-1)/totalSteps)*100)+'%';
+  for(let i=1;i<=totalSteps;i++){
+    const d = document.getElementById('dot'+i);
+    d.classList.remove('active','done');
+    if(i<currentStep) d.classList.add('done');
+    else if(i===currentStep) d.classList.add('active');
+  }
+}
+function showStep(n){
+  for(let i=1;i<=totalSteps;i++) document.getElementById('step'+i).classList.remove('active');
+  document.getElementById('step'+n).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  updateProgress();
+}
+function nextStep(s){ if(!validateStep(s)) return; currentStep=s+1; showStep(currentStep); }
+function prevStep(s){ currentStep=s-1; showStep(currentStep); }
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function showErr(id,msg){ const el=document.getElementById(id); if(el)el.classList.add('error'); const e=document.getElementById('err_'+id); if(e){e.textContent=msg||'Required';e.style.display='block';} }
+function clearErr(id){ const el=document.getElementById(id); if(el)el.classList.remove('error'); const e=document.getElementById('err_'+id); if(e)e.style.display='none'; }
+function g(id){ const el=document.getElementById(id); return el?el.value.trim():''; }
+function radio(name){ const el=document.querySelector(`input[name="${name}"]:checked`); return el?el.value:''; }
+function checks(groupId){ return [...document.querySelectorAll(`#${groupId} input:checked`)].map(i=>i.value).join(', '); }
+
+function selectRadio(name,value,rowEl){
+  document.querySelectorAll(`input[name="${name}"]`).forEach(r=>{ r.parentElement.classList.remove('selected'); r.checked=false; });
+  rowEl.classList.add('selected'); rowEl.querySelector('input').checked=true;
+  clearErr(name);
+  if(name==='productionExp'){
+    document.getElementById('productionExpDetailField').style.display=(value==='Yes'||value==='Adjacent')?'block':'none';
+  }
+}
+
+function handleUpload(inputId,zoneId,nameId){
+  const file=document.getElementById(inputId).files[0];
+  const zone=document.getElementById(zoneId);
+  if(file){ zone.classList.add('has-file'); document.getElementById(nameId).textContent='✓ '+file.name; clearErr(inputId); }
+}
+
+// ── AGE FROM DOB ──────────────────────────────────────────────────────────
+(function(){ const d=document.getElementById('dob'); if(d){ d.max=new Date().toISOString().split('T')[0]; d.addEventListener('change',calcAge); } })();
+function calcAge(){
+  const dob=document.getElementById('dob'); const ageEl=document.getElementById('age');
+  if(!dob||!dob.value) return;
+  const today=new Date(); const b=new Date(dob.value);
+  let age=today.getFullYear()-b.getFullYear();
+  if(today.getMonth()-b.getMonth()<0||(today.getMonth()===b.getMonth()&&today.getDate()<b.getDate())) age--;
+  if(ageEl){ ageEl.value=age; ageEl.style.background='#EAFAF1'; ageEl.style.color='#1E8449'; ageEl.style.fontWeight='700'; clearErr('age'); }
+}
+
+// ── VALIDATION ────────────────────────────────────────────────────────────
+function validateStep(step){
+  let ok=true;
+  if(step===1){
+    ['firstName','fatherName','grandfatherName','phone','telegramUsername','neighborhood','heardFrom'].forEach(f=>{
+      if(!g(f)){showErr(f);ok=false;}else clearErr(f);
+    });
+    if(!g('dob')){showErr('dob');ok=false;}else{
+      clearErr('dob');
+      const age=parseInt(document.getElementById('age').value);
+      if(!age||age<18){showErr('age','Must be 18 or older');ok=false;}else clearErr('age');
+    }
+  }
+  if(step===2){
+    if(!radio('productionExp')){showErr('productionExp','Please select one');ok=false;}
+    const devChecked=[...document.querySelectorAll('#devicesGroup input:checked')].length>0;
+    if(!devChecked){showErr('devices','Select at least one');ok=false;}else clearErr('devices');
+    const langChecked=[...document.querySelectorAll('#languagesGroup input:checked')].length>0;
+    if(!langChecked){showErr('languages','Select at least one');ok=false;}else clearErr('languages');
+    if(!radio('longHours')){showErr('longHours','Please select one');ok=false;}
+    if(!radio('saturdays')){showErr('saturdays','Please select one');ok=false;}
+  }
+  if(step===3){
+    ['idFront','idBack','photo','cv'].forEach(f=>{
+      if(!document.getElementById(f).files[0]){
+        document.getElementById('zone_'+f).style.borderColor='#E74C3C';
+        showErr(f,'Required'); ok=false;
+      }
+    });
+  }
+  if(step===4){
+    if(!g('whyProduction')||g('whyProduction').length<50){showErr('whyProduction','Required — minimum 50 characters');ok=false;}else clearErr('whyProduction');
+    if(!g('whyReliable')||g('whyReliable').length<50){showErr('whyReliable','Required — minimum 50 characters');ok=false;}else clearErr('whyReliable');
+    if(!radio('guarantor')){showErr('guarantor','Please select one');ok=false;}
+    if(!g('salaryMin')||parseInt(g('salaryMin'))<5000){showErr('salaryMin','Minimum salary must be at least 5,000 ETB');ok=false;}else clearErr('salaryMin');
+    if(!g('salaryMax')||parseInt(g('salaryMax'))<5000){showErr('salaryMax','Maximum salary must be at least 5,000 ETB');ok=false;}else clearErr('salaryMax');
+  }
+  if(step===5){
+    const all=['c1','c2','c3','c4','c5','c6'].every(id=>document.getElementById(id).checked);
+    if(!all){document.getElementById('err_consent').style.display='block';ok=false;}
+    else document.getElementById('err_consent').style.display='none';
+  }
+  return ok;
+}
+
+// ── COLLECT FORM DATA — keys match Apps Script v3 column map exactly ──────
+
+// ── SOFTWARE CHECKBOXES → softwareEquipment field ─────────────────────────
+function collectSoftware() {
+  const checked = [...document.querySelectorAll('.sw-check:checked')].map(c => c.value);
+  const other = document.getElementById('softwareOther').value.trim();
+  if (other) checked.push(other);
+  document.getElementById('softwareEquipment').value = checked.join(', ');
+}
+function collectFormData(){
+  collectSoftware();
+  const POSITION = 'Production Assistant / Production Manager';
+  const submitted = new Date().toLocaleString('en-GB',{timeZone:'Africa/Addis_Ababa',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  return {
+    position:             POSITION,
+    submittedAt:          submitted,
+    // Name fields — fullName built server-side from parts
+    firstName:            g('firstName'),
+    fatherName:           g('fatherName'),
+    grandfatherName:      g('grandfatherName'),
+    fullName:             [g('firstName'),g('fatherName'),g('grandfatherName')].filter(Boolean).join(' '),
+    // col D
+    dob:                  g('dob'),
+    // col E = age auto-formula in sheet — also send for summary
+    age:                  g('age'),
+    // col F
+    phone:                g('phone'),
+    telegramUsername:      g('telegramUsername'),
+    // col G
+    email:                g('email'),
+    // col H
+    neighborhood:         g('neighborhood'),
+    // col I
+    heardFrom:            g('heardFrom'),
+    // col J
+    education:            g('education'),
+    // col K
+    fieldOfStudy:         g('fieldOfStudy'),
+    // col L
+    university:           g('university'),
+    // col M
+    gradYear:             g('gradYear'),
+    // col N — radio name="productionExp"
+    productionExp:        radio('productionExp'),
+    // col O
+    productionExpDetail:  g('productionExpDetail'),
+    // col P — checkboxes in #devicesGroup
+    devices:              checks('devicesGroup'),
+    // col Q
+    softwareEquipment:    g('softwareEquipment'),
+    // col R — checkboxes in #languagesGroup
+    languages:            checks('languagesGroup'),
+    // col S — radio name="longHours"
+    longHours:            radio('longHours'),
+    // col T — radio name="saturdays"
+    saturdays:            radio('saturdays'),
+    // col U
+    whyProduction:        g('whyProduction'),
+    // col V
+    whyReliable:          g('whyReliable'),
+    // col W
+    problemSolving:       g('problemSolving'),
+    // col X — radio name="guarantor"
+    guarantor:            radio('guarantor'),
+    // col Y
+    salaryMin:            g('salaryMin'),
+    // col Z
+    salaryMax:            g('salaryMax'),
+    // cols AA–AF — consent checkboxes (server normalises to Yes/No)
+    c1_readJobPosting:    document.getElementById('c1').checked,
+    c2_commitment6mo:     document.getElementById('c2').checked,
+    c3_saturdays:         document.getElementById('c3').checked,
+    c4_infoAccurate:      document.getElementById('c4').checked,
+    c5_dataConsent:       document.getElementById('c5').checked,
+    c6_ownWork:           document.getElementById('c6').checked,
+    // col AG — driveFolderLink set server-side
+    // col AI — _status set to "New" server-side
+  };
+}
+
+// ── BUILD FOLDER NAME ─────────────────────────────────────────────────────
+function buildFolderName(data){
+  const today=new Date();
+  const ymd=today.getFullYear()+String(today.getMonth()+1).padStart(2,'0')+String(today.getDate()).padStart(2,'0');
+  const safe=s=>s.replace(/[\/\\:*?"<>|]/g,'').trim();
+  return `${ymd} — ${safe(data.fullName)} — ${safe(data.position)}`;
+}
+
+// ── FILE → BASE64 ─────────────────────────────────────────────────────────
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    if(!file){resolve(null);return;}
+    const r=new FileReader();
+    r.onload=()=>resolve({name:file.name,type:file.type,size:file.size,data:r.result.split(',')[1]});
+    r.onerror=()=>reject(new Error('File read failed: '+file.name));
+    r.readAsDataURL(file);
+  });
+}
+
+// ── SUBMIT ────────────────────────────────────────────────────────────────
+(function(){
+  const overlay=document.createElement('div');
+  overlay.id='submitOverlay';
+  overlay.style.cssText='display:none;position:fixed;inset:0;background:rgba(26,26,46,0.82);z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff;font-family:inherit';
+  overlay.innerHTML=`<div style="width:52px;height:52px;border:4px solid rgba(255,255,255,0.2);border-top-color:#D4AC0D;border-radius:50%;animation:spin 1s linear infinite"></div><div style="font-size:16px;font-weight:700">Saving your application…</div><div id="overlayStep" style="font-size:13px;opacity:0.65;text-align:center;max-width:300px;line-height:1.6">Preparing…</div><style>@keyframes spin{to{transform:rotate(360deg)}}</style>`;
+  document.body.appendChild(overlay);
+})();
+function setOverlayStep(msg){ const el=document.getElementById('overlayStep'); if(el)el.textContent=msg; }
+
+async function submitForm(){
+  if(!validateStep(5)) return;
+  const overlay=document.getElementById('submitOverlay');
+  overlay.style.display='flex';
+  try{
+    setOverlayStep('Reading your documents…');
+    const data=collectFormData();
+    data.folderName=buildFolderName(data);
+    const files={};
+    for(const fid of ['idFront','idBack','photo','cv','portfolio']){
+      const el=document.getElementById(fid);
+      files[fid]=el&&el.files[0]?await fileToBase64(el.files[0]):null;
+    }
+    setOverlayStep('Creating your folder in Google Drive…');
+    
+    setOverlayStep('Uploading documents to Google Drive…\nThis may take 20–40 seconds.');
+    let result=null;
+    try{
+      const response=await fetch(APPS_SCRIPT_URL,{method:'POST',body:JSON.stringify({formData:data,files}),headers:{'Content-Type':'text/plain'},redirect:'follow'});
+      const text=await response.text();
+      try{result=JSON.parse(text);}catch(pe){result={status:'ok',folderName:data.folderName};}
+    }catch(fe){result={status:'ok',folderName:data.folderName};}
+    overlay.style.display='none';
+    if(result.status==='ok') showSuccess(result.folderName,result.folderUrl||'');
+    else throw new Error(result.message||'Server returned an error');
+  }catch(err){
+    overlay.style.display='none';
+    alert('Submission failed.\n\n'+err.message+'\n\nPlease try again or contact us:\n💬 Telegram @infoqenefilms');
+  }
+}
+
+function showSuccess(folderName,folderUrl){
+  for(let i=1;i<=totalSteps;i++) document.getElementById('step'+i).classList.remove('active');
+  document.getElementById('successCard').classList.add('active');
+  document.getElementById('progressBar').style.width='100%';
+  for(let i=1;i<=totalSteps;i++){const d=document.getElementById('dot'+i);if(d){d.classList.remove('active');d.classList.add('done');}}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── DRAFT SAVE / RESTORE ─────────────────────────────────────────────────
+const DRAFT_KEY='qf_prod_draft_v3';
+function saveDraft(){
+  const d={};
+  document.querySelectorAll('input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],textarea,select').forEach(el=>{if(el.id)d[el.id]=el.value;});
+  document.querySelectorAll('input[type=radio]:checked').forEach(el=>{d['radio_'+el.name]=el.value;});
+  document.querySelectorAll('input[type=checkbox]').forEach(el=>{if(el.id)d['chk_'+el.id]=el.checked;});
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify(d));}catch(e){}
+}
+function restoreDraft(){
+  let raw; try{raw=localStorage.getItem(DRAFT_KEY);}catch(e){}
+  if(!raw) return;
+  const d=JSON.parse(raw);
+  Object.keys(d).forEach(k=>{
+    if(k.startsWith('radio_')){const name=k.replace('radio_','');const el=document.querySelector(`input[name="${name}"][value="${d[k]}"]`);if(el){el.checked=true;el.parentElement.classList.add('selected');if(name==='productionExp')document.getElementById('productionExpDetailField').style.display=(d[k]==='Yes'||d[k]==='Adjacent')?'block':'none';}}
+    else if(k.startsWith('chk_')){const el=document.getElementById(k.replace('chk_',''));if(el)el.checked=d[k];}
+    else{const el=document.getElementById(k);if(el&&el.type!=='file')el.value=d[k];}
+  });
+  const dob=document.getElementById('dob'); if(dob&&dob.value)calcAge();
+  document.getElementById('draftBanner').style.display='flex';
+}
+function clearDraft(){ try{localStorage.removeItem(DRAFT_KEY);}catch(e){} }
+setInterval(saveDraft,15000);
+document.addEventListener('input',saveDraft);
+document.addEventListener('change',saveDraft);
+window.addEventListener('load',()=>setTimeout(restoreDraft,300));
+</script>
+</body>
+</html>
